@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WTC Facilities</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f7;color:#17202a}
+header{background:#101820;color:#fff;padding:20px;font-size:24px;font-weight:bold}
+header small{font-size:13px;font-weight:normal;opacity:.8}
+main{max-width:700px;margin:auto;padding:18px 18px 90px}
+.card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 8px #0001}
+h1,h2,h3{margin-top:0}
+button{border:0;border-radius:10px;padding:13px 17px;background:#101820;color:#fff;font-weight:bold;font-size:15px}
+.btn{display:block;width:100%;margin:8px 0}
+.green{background:#16834b}
+.gray{background:#68727d}
+input,textarea,select{width:100%;padding:13px;margin:6px 0 13px;border:1px solid #ccd2d8;border-radius:10px;font-size:16px}
+textarea{min-height:110px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;padding:9px;display:flex;gap:6px;z-index:5}
+nav button{flex:1;padding:11px 5px;font-size:12px}
+section{display:none}
+section.active{display:block}
+.photo{width:100%;border-radius:10px;margin-top:8px}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#e7f6ed;color:#167342;font-size:12px}
+.item{border-bottom:1px solid #eee;padding:12px 0}
+.item:last-child{border:0}
+@media print{
+nav,button,input,select,textarea,.no-print{display:none!important}
+body{background:white}
+.card{box-shadow:none}
+section{display:block!important}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+WTC FACILITIES<br>
+<small>Sistema de Gestão de Serviços Técnicos</small>
+</header>
+
+<main>
+
+<section id="home" class="active">
+<div class="card">
+<h1>Olá, WTC 👋</h1>
+<p>Bem-vindo ao sistema de gestão.</p>
+<span class="badge">Sistema funcionando</span>
+</div>
+
+<div class="grid">
+<button onclick="show('clientes')">👥 Clientes</button>
+<button onclick="show('nova')">➕ Nova OS</button>
+<button onclick="show('ordens')">🛠️ Ordens</button>
+<button onclick="show('relatorio')">📄 Relatório</button>
+</div>
+
+<div class="card">
+<h3>Resumo</h3>
+<p>Clientes cadastrados: <b id="totalClientes">0</b></p>
+<p>Ordens de serviço: <b id="totalOrdens">0</b></p>
+</div>
+</section>
+
+<section id="clientes">
+<h2>Clientes</h2>
+
+<form id="clienteForm" class="card">
+<label>Nome do cliente *</label>
+<input id="clienteNome" required>
+
+<label>Empresa</label>
+<input id="clienteEmpresa">
+
+<label>CNPJ</label>
+<input id="clienteCnpj">
+
+<label>Telefone</label>
+<input id="clienteTelefone">
+
+<label>E-mail</label>
+<input id="clienteEmail">
+
+<label>Endereço</label>
+<input id="clienteEndereco">
+
+<button class="btn green">Salvar cliente</button>
+</form>
+
+<div id="listaClientes"></div>
+</section>
+
+<section id="nova">
+<h2>Nova Ordem de Serviço</h2>
+
+<form id="osForm" class="card">
+
+<label>Cliente *</label>
+<select id="osCliente" required></select>
+
+<label>Tipo de serviço</label>
+<select id="osTipo">
+<option>Manutenção preventiva</option>
+<option>Manutenção corretiva</option>
+<option>Instalação</option>
+<option>PMOC</option>
+<option>Ar condicionado</option>
+<option>Elétrica</option>
+<option>Pintura</option>
+<option>Alvenaria</option>
+<option>Facilities</option>
+</select>
+
+<label>Equipamento / local</label>
+<input id="osEquipamento">
+
+<label>Atividades executadas *</label>
+<textarea id="osAtividades" required placeholder="Descreva tudo que foi realizado..."></textarea>
+
+<label>Problemas encontrados</label>
+<textarea id="osProblemas" placeholder="Descreva problemas, falhas ou irregularidades..."></textarea>
+
+<label>Materiais utilizados</label>
+<textarea id="osMateriais" placeholder="Informe materiais e peças utilizadas..."></textarea>
+
+<label>Observações</label>
+<textarea id="osObservacoes"></textarea>
+
+<label>Responsável pela execução</label>
+<input id="osTecnico">
+
+<label>Fotos</label>
+<input id="osFotos" type="file" accept="image/*" multiple>
+
+<div id="previewFotos"></div>
+
+<button class="btn green">Salvar Ordem de Serviço</button>
+</form>
+</section>
+
+<section id="ordens">
+<h2>Ordens de Serviço</h2>
+<div id="listaOrdens"></div>
+</section>
+
+<section id="relatorio">
+<h2>Relatório Técnico</h2>
+
+<div id="relatorioConteudo" class="card">
+<p>Nenhum relatório selecionado.</p>
+</div>
+
+<button class="btn green" onclick="window.print()">🖨️ Imprimir / Gerar PDF</button>
+<button class="btn gray no-print" onclick="show('ordens')">Voltar</button>
+</section>
+
+</main>
+
+<nav>
+<button onclick="show('home')">🏠<br>Início</button>
+<button onclick="show('clientes')">👥<br>Clientes</button>
+<button onclick="show('nova')">➕<br>Nova OS</button>
+<button onclick="show('ordens')">🛠️<br>OS</button>
+</nav>
+
+<script>
+
+let clientes=JSON.parse(localStorage.getItem("wtc_clientes")||"[]");
+let ordens=JSON.parse(localStorage.getItem("wtc_ordens")||"[]");
+let fotos=[];
+
+function salvar(){
+localStorage.setItem("wtc_clientes",JSON.stringify(clientes));
+localStorage.setItem("wtc_ordens",JSON.stringify(ordens));
+atualizar();
+}
+
+function show(id){
+document.querySelectorAll("section").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+
+if(id==="clientes")listarClientes();
+if(id==="nova")carregarClientes();
+if(id==="ordens")listarOrdens();
+}
+
+function atualizar(){
+document.getElementById("totalClientes").innerText=clientes.length;
+document.getElementById("totalOrdens").innerText=ordens.length;
+}
+
+document.getElementById("clienteForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+clientes.push({
+id:Date.now(),
+nome:document.getElementById("clienteNome").value,
+empresa:document.getElementById("clienteEmpresa").value,
+cnpj:document.getElementById("clienteCnpj").value,
+telefone:document.getElementById("clienteTelefone").value,
+email:document.getElementById("clienteEmail").value,
+endereco:document.getElementById("clienteEndereco").value
+});
+
+salvar();
+this.reset();
+alert("Cliente cadastrado com sucesso!");
+listarClientes();
+});
+
+function listarClientes(){
+let div=document.getElementById("listaClientes");
+
+if(!clientes.length){
+div.innerHTML='<div class="card">Nenhum cliente cadastrado.</div>';
+return;
+}
+
+div.innerHTML=clientes.map(c=>`
+<div class="card">
+<b>${c.nome}</b>
+<br>${c.empresa||""}
+<br>${c.telefone||""}
+<br>${c.endereco||""}
+</div>
+`).join("");
+}
+
+function carregarClientes(){
+let select=document.getElementById("osCliente");
+
+select.innerHTML='<option value="">Selecione o cliente</option>'+
+clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join("");
+}
+
+document.getElementById("osFotos").addEventListener("change",function(){
+
+fotos=[];
+
+let files=[...this.files];
+
+files.forEach(file=>{
+let reader=new FileReader();
+
+reader.onload=function(e){
+fotos.push(e.target.result);
+
+document.getElementById("previewFotos").innerHTML=
+fotos.map(x=>`<img class="photo" src="${x}">`).join("");
+};
+
+reader.readAsDataURL(file);
+});
+
+});
+
+document.getElementById("osForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+let cliente=clientes.find(c=>c.id==document.getElementById("osCliente").value);
+
+let os={
+id:Date.now(),
+numero:ordens.length+1,
+data:new Date().toLocaleDateString("pt-BR"),
+cliente:cliente?cliente.nome:"",
+tipo:document.getElementById("osTipo").value,
+equipamento:document.getElementById("osEquipamento").value,
+atividades:document.getElementById("osAtividades").value,
+problemas:document.getElementById("osProblemas").value,
+materiais:document.getElementById("osMateriais").value,
+observacoes:document.getElementById("osObservacoes").value,
+tecnico:document.getElementById("osTecnico").value,
+fotos:fotos
+};
+
+ordens.unshift(os);
+salvar();
+
+this.reset();
+fotos=[];
+document.getElementById("previewFotos").innerHTML="";
+
+alert("Ordem de serviço criada com sucesso!");
+
+listarOrdens();
+show("ordens");
+});
+
+function listarOrdens(){
+
+let div=document.getElementById("listaOrdens");
+
+if(!ordens.length){
+div.innerHTML='<div class="card">Nenhuma ordem de serviço cadastrada.</div>';
+return;
+}
+
+div.innerHTML=ordens.map(o=>`
+<div class="card">
+<h3>OS #${o.numero}</h3>
+<span class="badge">${o.tipo}</span>
+<p><b>Cliente:</b> ${o.cliente}</p>
+<p><b>Data:</b> ${o.data}</p>
+<p><b>Equipamento:</b> ${o.equipamento}</p>
+<button class="btn" onclick="abrirRelatorio(${o.id})">📄 Abrir relatório</button>
+</div>
+`).join("");
+}
+
+function abrirRelatorio(id){
+
+let o=ordens.find(x=>x.id===id);
+
+if(!o)return;
+
+document.getElementById("relatorioConteudo").innerHTML=`
+
+<div style="text-align:center">
+<h1>WTC FACILITIES</h1>
+<h2>RELATÓRIO TÉCNICO</h2>
+</div>
+
+<hr>
+
+<p><b>ORDEM DE SERVIÇO:</b> #${o.numero}</p>
+<p><b>DATA:</b> ${o.data}</p>
+<p><b>CLIENTE:</b> ${o.cliente}</p>
+<p><b>TIPO DE SERVIÇO:</b> ${o.tipo}</p>
+<p><b>EQUIPAMENTO / LOCAL:</b> ${o.equipamento}</p>
+
+<hr>
+
+<h3>ATIVIDADES EXECUTADAS</h3>
+<p>${o.atividades.replace(/\n/g,"<br>")}</p>
+
+<h3>PROBLEMAS ENCONTRADOS</h3>
+<p>${o.problemas.replace(/\n/g,"<br>")||"Nenhuma irregularidade registrada."}</p>
+
+<h3>MATERIAIS UTILIZADOS</h3>
+<p>${o.materiais.replace(/\n/g,"<br>")||"Não informado."}</p>
+
+<h3>OBSERVAÇÕES</h3>
+<p>${o.observacoes.replace(/\n/g,"<br>")||"Sem observações."}</p>
+
+<h3>RESPONSÁVEL</h3>
+<p>${o.tecnico||"Não informado."}</p>
+
+${o.fotos.length?
+"<h3>REGISTRO FOTOGRÁFICO</h3>"+
+o.fotos.map(f=>`<img class="photo" src="${f}">`).join("")
+:""}
+
+<br><br>
+<hr>
+
+<p style="text-align:center">
+WTC FACILITIES<br>
+Relatório gerado pelo sistema WTC Facilities
+</p>
+`;
+
+show("relatorio");
+}
+
+atualizar();
+
+</script>
+
+</body>
+</html>
