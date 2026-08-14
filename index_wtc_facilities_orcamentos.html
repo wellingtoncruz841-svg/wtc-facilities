@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WTC Facilities</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f7;color:#17202a}
+header{background:#101820;color:#fff;padding:20px;font-size:24px;font-weight:bold}
+header small{font-size:13px;font-weight:normal;opacity:.8}
+main{max-width:760px;margin:auto;padding:18px 18px 100px}
+.card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 8px #0001}
+h1,h2,h3{margin-top:0}
+button{border:0;border-radius:10px;padding:13px 17px;background:#101820;color:#fff;font-weight:bold;font-size:15px;cursor:pointer}
+.btn{display:block;width:100%;margin:8px 0}.green{background:#16834b}.gray{background:#68727d}.danger{background:#b42318}
+input,textarea,select{width:100%;padding:13px;margin:6px 0 13px;border:1px solid #ccd2d8;border-radius:10px;font-size:16px}
+textarea{min-height:90px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;padding:9px;display:flex;gap:6px;z-index:5}
+nav button{flex:1;padding:11px 5px;font-size:12px}
+section{display:none}section.active{display:block}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#e7f6ed;color:#167342;font-size:12px}
+.item{border-bottom:1px solid #eee;padding:12px 0}.item:last-child{border:0}
+.row{display:grid;grid-template-columns:2fr .7fr 1fr 1fr auto;gap:7px;align-items:center;margin-bottom:8px}
+.row input{margin:0}.totalbox{background:#eef6f1;border-radius:12px;padding:15px;margin-top:12px}
+.small{font-size:13px;color:#68727d}
+.photo{width:100%;border-radius:10px;margin-top:8px}
+@media(max-width:600px){.row{grid-template-columns:1fr 70px 105px 105px auto}.row .desc{grid-column:1/6}.row input{font-size:14px}.grid{grid-template-columns:1fr 1fr}}
+@media print{
+nav,button,input,select,textarea,.no-print,.editor-only{display:none!important}
+body{background:white}.card{box-shadow:none}section{display:block!important}
+#home,#clientes,#nova,#ordens{display:none!important}
+main{max-width:none;padding:0}.print-only{display:block!important}
+}
+.print-only{display:none}
+</style>
+</head>
+<body>
+<header>WTC FACILITIES<br><small>Sistema de Gestão de Serviços Técnicos</small></header>
+<main>
+
+<section id="home" class="active">
+<div class="card"><h1>Olá, WTC 👋</h1><p>Bem-vindo ao sistema de gestão.</p><span class="badge">Sistema funcionando</span></div>
+<div class="grid">
+<button onclick="show('clientes')">👥 Clientes</button>
+<button onclick="show('orcamento')">💰 Orçamento</button>
+<button onclick="show('nova')">➕ Nova OS</button>
+<button onclick="show('ordens')">🛠️ Ordens</button>
+</div>
+<div class="card"><h3>Resumo</h3>
+<p>Clientes cadastrados: <b id="totalClientes">0</b></p>
+<p>Ordens de serviço: <b id="totalOrdens">0</b></p>
+<p>Orçamentos: <b id="totalOrcamentos">0</b></p></div>
+</section>
+
+<section id="clientes">
+<h2>Clientes</h2>
+<form id="clienteForm" class="card">
+<label>Nome do cliente *</label><input id="clienteNome" required>
+<label>Empresa</label><input id="clienteEmpresa">
+<label>CNPJ</label><input id="clienteCnpj">
+<label>Telefone</label><input id="clienteTelefone">
+<label>E-mail</label><input id="clienteEmail">
+<label>Endereço</label><input id="clienteEndereco">
+<button class="btn green">Salvar cliente</button>
+</form><div id="listaClientes"></div>
+</section>
+
+<section id="orcamento">
+<h2>💰 Novo Orçamento</h2>
+<form id="orcForm" class="card">
+<label>Cliente *</label><select id="orcCliente" required></select>
+<div class="grid">
+<div><label>Validade</label><input id="orcValidade" value="10 dias"></div>
+<div><label>Prazo de execução</label><input id="orcPrazo" value="A combinar"></div>
+</div>
+<label>Descrição / objeto</label><textarea id="orcDescricao" placeholder="Ex.: Instalação de ar condicionado, manutenção preventiva, pintura..."></textarea>
+
+<h3>Itens do orçamento</h3>
+<div id="itens"></div>
+<button type="button" class="gray" onclick="addItem()">➕ Adicionar item</button>
+
+<div class="totalbox">
+<div class="grid">
+<div><label>Desconto (R$)</label><input id="orcDesconto" type="number" step="0.01" value="0" oninput="calcTotal()"></div>
+<div><label>Total</label><input id="orcTotal" readonly></div>
+</div>
+</div>
+
+<label>Condições de pagamento</label>
+<textarea id="orcPagamento">50% de entrada e 50% na conclusão dos serviços.</textarea>
+<label>Observações</label><textarea id="orcObs"></textarea>
+<button class="btn green">Salvar orçamento</button>
+</form>
+</section>
+
+<section id="orcamentos">
+<h2>📋 Orçamentos</h2><div id="listaOrcamentos"></div>
+</section>
+
+<section id="nova">
+<h2>Nova Ordem de Serviço</h2>
+<form id="osForm" class="card">
+<label>Cliente *</label><select id="osCliente" required></select>
+<label>Tipo de serviço</label><select id="osTipo">
+<option>Manutenção preventiva</option><option>Manutenção corretiva</option><option>Instalação</option><option>PMOC</option><option>Ar condicionado</option><option>Elétrica</option><option>Pintura</option><option>Alvenaria</option><option>Facilities</option>
+</select>
+<label>Equipamento / local</label><input id="osEquipamento">
+<label>Atividades executadas *</label><textarea id="osAtividades" required></textarea>
+<label>Problemas encontrados</label><textarea id="osProblemas"></textarea>
+<label>Materiais utilizados</label><textarea id="osMateriais"></textarea>
+<label>Observações</label><textarea id="osObservacoes"></textarea>
+<label>Responsável pela execução</label><input id="osTecnico">
+<label>Fotos</label><input id="osFotos" type="file" accept="image/*" multiple>
+<div id="previewFotos"></div>
+<button class="btn green">Salvar Ordem de Serviço</button>
+</form>
+</section>
+
+<section id="ordens"><h2>Ordens de Serviço</h2><div id="listaOrdens"></div></section>
+
+<section id="relatorio">
+<h2>Relatório Técnico</h2><div id="relatorioConteudo" class="card"></div>
+<button class="btn green" onclick="window.print()">🖨️ Imprimir / Gerar PDF</button>
+</section>
+
+<section id="orcPrint" class="print-only">
+<div id="orcPrintConteudo"></div>
+</section>
+</main>
+
+<nav>
+<button onclick="show('home')">🏠<br>Início</button>
+<button onclick="show('clientes')">👥<br>Clientes</button>
+<button onclick="show('orcamento')">💰<br>Orçamento</button>
+<button onclick="show('ordens')">🛠️<br>OS</button>
+</nav>
+
+<script>
+let clientes=JSON.parse(localStorage.getItem("wtc_clientes")||"[]");
+let ordens=JSON.parse(localStorage.getItem("wtc_ordens")||"[]");
+let orcamentos=JSON.parse(localStorage.getItem("wtc_orcamentos")||"[]");
+let fotos=[];
+
+function salvar(){
+localStorage.setItem("wtc_clientes",JSON.stringify(clientes));
+localStorage.setItem("wtc_ordens",JSON.stringify(ordens));
+localStorage.setItem("wtc_orcamentos",JSON.stringify(orcamentos));
+atualizar();
+}
+function show(id){
+document.querySelectorAll("section").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="clientes")listarClientes();
+if(id==="nova")carregarClientes("osCliente");
+if(id==="orcamento"){carregarClientes("orcCliente");if(!document.querySelector(".item"))addItem();}
+if(id==="ordens")listarOrdens();
+if(id==="orcamentos")listarOrcamentos();
+}
+function atualizar(){
+totalClientes.innerText=clientes.length;totalOrdens.innerText=ordens.length;totalOrcamentos.innerText=orcamentos.length;
+}
+function carregarClientes(id){
+let s=document.getElementById(id);
+s.innerHTML='<option value="">Selecione o cliente</option>'+clientes.map(c=>`<option value="${c.id}">${c.nome}${c.empresa?" - "+c.empresa:""}</option>`).join("");
+}
+clienteForm.addEventListener("submit",e=>{
+e.preventDefault();
+clientes.push({id:Date.now(),nome:clienteNome.value,empresa:clienteEmpresa.value,cnpj:clienteCnpj.value,telefone:clienteTelefone.value,email:clienteEmail.value,endereco:clienteEndereco.value});
+salvar();e.target.reset();alert("Cliente cadastrado com sucesso!");listarClientes();
+});
+function listarClientes(){
+listaClientes.innerHTML=clientes.length?clientes.map(c=>`<div class="card"><b>${c.nome}</b><br>${c.empresa||""}<br>${c.telefone||""}<br>${c.endereco||""}</div>`).join(""):'<div class="card">Nenhum cliente cadastrado.</div>';
+}
+function addItem(){
+let d=document.createElement("div");d.className="item row";
+d.innerHTML='<input class="desc" placeholder="Descrição do serviço/material"><input class="qtd" type="number" min="0" step="0.01" value="1" oninput="calcTotal()"><input class="unit" type="number" min="0" step="0.01" value="0" oninput="calcTotal()"><input class="subtotal" readonly value="R$ 0,00"><button type="button" class="danger" onclick="this.parentElement.remove();calcTotal()">×</button>';
+itens.appendChild(d);calcTotal();
+}
+function money(v){return (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+function calcTotal(){
+let total=0;
+document.querySelectorAll("#itens .item").forEach(r=>{
+let q=Number(r.querySelector(".qtd").value)||0,u=Number(r.querySelector(".unit").value)||0,s=q*u;total+=s;r.querySelector(".subtotal").value=money(s);
+});
+let desc=Number(orcDesconto.value)||0;orcTotal.value=money(Math.max(0,total-desc));return Math.max(0,total-desc);
+}
+orcForm.addEventListener("submit",e=>{
+e.preventDefault();
+let c=clientes.find(x=>x.id==orcCliente.value);
+if(!c){alert("Cadastre ou selecione um cliente.");return;}
+let itensData=[...document.querySelectorAll("#itens .item")].map(r=>({descricao:r.querySelector(".desc").value,qtd:Number(r.querySelector(".qtd").value)||0,unit:Number(r.querySelector(".unit").value)||0,subtotal:(Number(r.querySelector(".qtd").value)||0)*(Number(r.querySelector(".unit").value)||0)})).filter(x=>x.descricao);
+if(!itensData.length){alert("Adicione pelo menos um item.");return;}
+let bruto=itensData.reduce((a,x)=>a+x.subtotal,0),desconto=Number(orcDesconto.value)||0;
+let o={id:Date.now(),numero:orcamentos.length+1,data:new Date().toLocaleDateString("pt-BR"),cliente:c.nome,empresa:c.empresa,cnpj:c.cnpj,telefone:c.telefone,endereco:c.endereco,validade:orcValidade.value,prazo:orcPrazo.value,descricao:orcDescricao.value,itens:itensData,desconto,total:Math.max(0,bruto-desconto),pagamento:orcPagamento.value,obs:orcObs.value};
+orcamentos.unshift(o);salvar();e.target.reset();itens.innerHTML="";addItem();alert("Orçamento salvo com sucesso!");listarOrcamentos();show("orcamentos");
+});
+function listarOrcamentos(){
+listaOrcamentos.innerHTML=orcamentos.length?orcamentos.map(o=>`<div class="card"><h3>Orçamento #${String(o.numero).padStart(4,"0")}</h3><span class="badge">${o.data}</span><p><b>Cliente:</b> ${o.cliente}</p><p><b>Total:</b> ${money(o.total)}</p><button class="btn" onclick="abrirOrcamento(${o.id})">📄 Abrir orçamento</button></div>`).join(""):'<div class="card">Nenhum orçamento cadastrado.</div>';
+}
+function abrirOrcamento(id){
+let o=orcamentos.find(x=>x.id===id);if(!o)return;
+orcPrintConteudo.innerHTML=`<div style="font-family:Arial;max-width:760px;margin:auto">
+<h1 style="text-align:center">WTC FACILITIES</h1><h2 style="text-align:center">ORÇAMENTO COMERCIAL</h2><hr>
+<p><b>ORÇAMENTO Nº:</b> ${String(o.numero).padStart(4,"0")} &nbsp; <b>DATA:</b> ${o.data}</p>
+<p><b>CLIENTE:</b> ${o.cliente}</p><p><b>EMPRESA:</b> ${o.empresa||"-"} &nbsp; <b>CNPJ:</b> ${o.cnpj||"-"}</p>
+<p><b>TELEFONE:</b> ${o.telefone||"-"} &nbsp; <b>ENDEREÇO:</b> ${o.endereco||"-"}</p>
+<hr><h3>OBJETO / DESCRIÇÃO</h3><p>${(o.descricao||"").replace(/\n/g,"<br>")||"-"}</p>
+<table style="width:100%;border-collapse:collapse"><tr><th style="border:1px solid #999;padding:8px;text-align:left">Item</th><th style="border:1px solid #999;padding:8px">Qtd.</th><th style="border:1px solid #999;padding:8px">Unitário</th><th style="border:1px solid #999;padding:8px">Total</th></tr>
+${o.itens.map((x,i)=>`<tr><td style="border:1px solid #999;padding:8px">${i+1}. ${x.descricao}</td><td style="border:1px solid #999;padding:8px;text-align:center">${x.qtd}</td><td style="border:1px solid #999;padding:8px;text-align:right">${money(x.unit)}</td><td style="border:1px solid #999;padding:8px;text-align:right">${money(x.subtotal)}</td></tr>`).join("")}</table>
+<div style="text-align:right;margin-top:15px"><p>Desconto: ${money(o.desconto)}</p><h2>TOTAL: ${money(o.total)}</h2></div>
+<h3>CONDIÇÕES DE PAGAMENTO</h3><p>${(o.pagamento||"").replace(/\n/g,"<br>")}</p>
+<p><b>Prazo de execução:</b> ${o.prazo||"A combinar"} &nbsp; <b>Validade:</b> ${o.validade||"10 dias"}</p>
+<h3>OBSERVAÇÕES</h3><p>${(o.obs||"").replace(/\n/g,"<br>")||"-"}</p>
+<br><hr><p style="text-align:center">WTC FACILITIES<br>Sistema de Gestão de Serviços Técnicos</p></div>`;
+show("orcPrint");
+setTimeout(()=>window.print(),300);
+}
+osFotos.addEventListener("change",function(){fotos=[];[...this.files].forEach(file=>{let r=new FileReader();r.onload=e=>{fotos.push(e.target.result);previewFotos.innerHTML=fotos.map(x=>`<img class="photo" src="${x}">`).join("")};r.readAsDataURL(file)})});
+osForm.addEventListener("submit",e=>{
+e.preventDefault();let c=clientes.find(x=>x.id==osCliente.value);
+let o={id:Date.now(),numero:ordens.length+1,data:new Date().toLocaleDateString("pt-BR"),cliente:c?c.nome:"",tipo:osTipo.value,equipamento:osEquipamento.value,atividades:osAtividades.value,problemas:osProblemas.value,materiais:osMateriais.value,observacoes:osObservacoes.value,tecnico:osTecnico.value,fotos};
+ordens.unshift(o);salvar();e.target.reset();fotos=[];previewFotos.innerHTML="";alert("Ordem de serviço criada com sucesso!");show("ordens");
+});
+function listarOrdens(){
+listaOrdens.innerHTML=ordens.length?ordens.map(o=>`<div class="card"><h3>OS #${o.numero}</h3><span class="badge">${o.tipo}</span><p><b>Cliente:</b> ${o.cliente}</p><p><b>Data:</b> ${o.data}</p><p><b>Equipamento:</b> ${o.equipamento}</p><button class="btn" onclick="abrirRelatorio(${o.id})">📄 Abrir relatório</button></div>`).join(""):'<div class="card">Nenhuma ordem de serviço cadastrada.</div>';
+}
+function abrirRelatorio(id){
+let o=ordens.find(x=>x.id===id);if(!o)return;
+relatorioConteudo.innerHTML=`<div style="text-align:center"><h1>WTC FACILITIES</h1><h2>RELATÓRIO TÉCNICO</h2></div><hr>
+<p><b>ORDEM DE SERVIÇO:</b> #${o.numero}</p><p><b>DATA:</b> ${o.data}</p><p><b>CLIENTE:</b> ${o.cliente}</p><p><b>TIPO:</b> ${o.tipo}</p><p><b>EQUIPAMENTO / LOCAL:</b> ${o.equipamento}</p><hr>
+<h3>ATIVIDADES EXECUTADAS</h3><p>${o.atividades.replace(/\n/g,"<br>")}</p><h3>PROBLEMAS ENCONTRADOS</h3><p>${o.problemas.replace(/\n/g,"<br>")||"Nenhuma irregularidade registrada."}</p><h3>MATERIAIS UTILIZADOS</h3><p>${o.materiais.replace(/\n/g,"<br>")||"Não informado."}</p><h3>OBSERVAÇÕES</h3><p>${o.observacoes.replace(/\n/g,"<br>")||"Sem observações."}</p><h3>RESPONSÁVEL</h3><p>${o.tecnico||"Não informado."}</p>${o.fotos.length?"<h3>REGISTRO FOTOGRÁFICO</h3>"+o.fotos.map(f=>`<img class="photo" src="${f}">`).join(""):""}<br><hr><p style="text-align:center">WTC FACILITIES<br>Relatório gerado pelo sistema WTC Facilities</p>`;
+show("relatorio");
+}
+atualizar();addItem();
+</script>
+</body>
+</html>
